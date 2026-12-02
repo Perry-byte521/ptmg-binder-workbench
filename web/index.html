@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4f7fb">
+  <title>PTMG 粘结剂 · 配方预测工作台</title>
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="/" aria-label="PTMG 粘结剂工作台首页">
+        <span class="brand-icon" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span>PTMG 粘结剂</span>
+      </a>
+      <a class="top-link" href="#evidence">模型与数据</a>
+    </div>
+  </header>
+
+  <main class="page">
+    <section class="intro" aria-labelledby="page-title">
+      <div>
+        <p class="section-label">电极粘结剂研发</p>
+        <h1 id="page-title">配方预测工作台</h1>
+        <p class="subtitle">选择 PTMG 粘结剂配方，查看电池性能估计和对应的实测依据。</p>
+      </div>
+      <div class="segmented" role="group" aria-label="预测模式">
+        <button id="public-mode" type="button" aria-pressed="true" disabled>公开数据模型</button>
+        <button id="lab-mode" type="button" aria-pressed="false" disabled>课题组配方</button>
+      </div>
+    </section>
+
+    <div id="initial-error" class="notice notice-error" role="alert" hidden></div>
+
+    <div class="workspace">
+      <section class="panel setup" aria-labelledby="setup-title">
+        <header class="panel-heading">
+          <h2 id="setup-title">选择配方</h2>
+          <p id="setup-context">正在读取数据覆盖范围…</p>
+        </header>
+        <form id="predict-form">
+          <fieldset id="public-fields" disabled>
+            <legend class="sr-only">公开数据配方</legend>
+            <div class="field">
+              <label for="recipe-left">参照配方 A</label>
+              <select id="recipe-left" required></select>
+            </div>
+            <div class="field">
+              <label for="recipe-right">参照配方 B</label>
+              <select id="recipe-right" required></select>
+            </div>
+            <div class="field range-field">
+              <div class="range-heading">
+                <label for="fraction">B 的插值比例</label>
+                <output id="fraction-value" for="fraction">50%</output>
+              </div>
+              <input id="fraction" type="range" min="0" max="100" value="50" step="1">
+              <div class="range-labels" aria-hidden="true"><span>配方 A</span><span>配方 B</span></div>
+              <p class="field-hint">在两组公开配方的原料重量份之间构造候选点。</p>
+            </div>
+          </fieldset>
+
+          <fieldset id="lab-fields" hidden disabled>
+            <legend class="sr-only">课题组配方</legend>
+            <div class="field">
+              <label for="battery">电池体系</label>
+              <select id="battery" required></select>
+            </div>
+            <div class="field-pair">
+              <div class="field">
+                <label for="isocyanate">异氰酸酯</label>
+                <select id="isocyanate" required></select>
+              </div>
+              <div class="field">
+                <label for="ptmg">PTMG <i>M</i><sub>n</sub> <span>g/mol</span></label>
+                <select id="ptmg" required></select>
+              </div>
+            </div>
+            <div class="field">
+              <label for="extender">扩链剂键型</label>
+              <select id="extender" required></select>
+            </div>
+          </fieldset>
+          <button class="primary-button" id="predict-button" type="submit" disabled>
+            <span class="activity-icon" aria-hidden="true"></span>
+            <span id="predict-label">运行预测</span>
+          </button>
+        </form>
+        <section class="formulation" id="formulation" hidden aria-labelledby="formulation-title">
+          <h3 id="formulation-title">候选配方</h3>
+          <dl id="formulation-values"></dl>
+        </section>
+      </section>
+
+      <section class="panel results" aria-labelledby="result-title">
+        <header class="panel-heading result-heading">
+          <div>
+            <h2 id="result-title" tabindex="-1">性能预测</h2>
+          </div>
+          <span class="status" id="result-status" role="status">待运行</span>
+        </header>
+        <div id="prediction-notice" class="notice" role="status" hidden></div>
+        <p class="result-context" id="result-context" hidden></p>
+        <div id="metrics" class="metrics" aria-label="电池性能指标"></div>
+        <section id="observations" class="observations" hidden aria-labelledby="observation-title">
+          <header class="observations-heading">
+            <h3 id="observation-title">公开配方的实测值</h3>
+            <span>1 C 放电比容量</span>
+          </header>
+          <div id="observation-chart"></div>
+        </section>
+      </section>
+    </div>
+
+    <section class="panel evidence" id="evidence" aria-labelledby="evidence-title">
+      <header class="panel-heading">
+        <h2 id="evidence-title">模型与数据</h2>
+        <a id="download-template" class="secondary-button" href="/lab-template.csv" download>下载实验 CSV 模板</a>
+      </header>
+      <div class="evidence-grid">
+        <div>
+          <h3>公开训练数据</h3>
+          <p id="source-note">正在读取来源…</p>
+          <a id="source-link" href="#" rel="noreferrer" target="_blank" hidden>阅读数据来源</a>
+          <ul class="source-notes" id="source-notes" hidden></ul>
+        </div>
+        <div>
+          <h3>公开模型的留一验证</h3>
+          <p id="validation-empty">正在读取验证结果…</p>
+          <ul id="validation-list" class="validation-list" hidden></ul>
+        </div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
